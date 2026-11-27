@@ -1,13 +1,14 @@
 package com.critical_hit.usuario.controller;
 
-import com.critical_hit.usuario.dto.AtualizarUsuarioRequest;
-import com.critical_hit.usuario.dto.DepositoRequest;
-import com.critical_hit.usuario.dto.JogoAdquiridoResponse;
-import com.critical_hit.usuario.dto.LoginRequest;
-import com.critical_hit.usuario.dto.LoginResponse;
-import com.critical_hit.usuario.dto.RegistrarCompraRequest;
-import com.critical_hit.usuario.dto.UsuarioRequest;
-import com.critical_hit.usuario.dto.UsuarioResponse;
+import com.critical_hit.lib.dto.usuario.AtualizarUsuarioRequest;
+import com.critical_hit.lib.dto.usuario.DepositoRequest;
+import com.critical_hit.lib.dto.usuario.JogoAdquiridoResponse;
+import com.critical_hit.lib.dto.usuario.LoginRequest;
+import com.critical_hit.lib.dto.usuario.LoginResponse;
+import com.critical_hit.lib.dto.usuario.RegistrarCompraRequest;
+import com.critical_hit.lib.dto.usuario.UsuarioRequest;
+import com.critical_hit.lib.dto.usuario.UsuarioResponse;
+import com.critical_hit.usuario.dto.EfetivarCompraRequest;
 import com.critical_hit.usuario.service.UsuarioService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -76,10 +77,18 @@ public class UsuarioController {
     public ResponseEntity<List<JogoAdquiridoResponse>> registrarCompra(
             @PathVariable Long id, @Valid @RequestBody RegistrarCompraRequest request) {
         List<JogoAdquiridoResponse> jogos = usuarioService.registrarCompra(
-                id, request.valor(), request.jogoIds());
+                id, request.valorTotal(), request.jogoIds());
         return ResponseEntity.status(HttpStatus.CREATED).body(jogos);
     }
 
+    // Rota usada pela loja
+    @PostMapping("/{id}/compras/efetivar")
+    public ResponseEntity<List<JogoAdquiridoResponse>> efetivarCompra(
+            @PathVariable Long id, @Valid @RequestBody EfetivarCompraRequest request) {
+        List<JogoAdquiridoResponse> jogos = usuarioService.registrarCompra(
+                id, request.valorTotal(), request.jogosIds());
+        return ResponseEntity.status(HttpStatus.CREATED).body(jogos);
+    }
     @GetMapping("/{id}/jogos-adquiridos")
     public List<JogoAdquiridoResponse> listarJogosAdquiridos(@PathVariable Long id) {
         return usuarioService.listarJogosAdquiridos(id);
